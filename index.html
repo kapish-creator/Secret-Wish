@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Anniversary My Love</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #ffe4e1; /* MistyRose */
+            font-family: 'Poppins', sans-serif;
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none; /* Let clicks pass through to 3D scene where needed, but we'll enable pointer-events on children */
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(255, 105, 180, 0.3);
+            border-radius: 24px;
+            padding: 3rem;
+            text-align: center;
+            max-width: 90%;
+            width: 500px;
+            pointer-events: auto;
+            transition: all 0.5s ease-in-out;
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .glass-card.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+            display: none; /* simple toggle */
+        }
+
+        h1, h2 {
+            font-family: 'Dancing Script', cursive;
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            drop-shadow: 2px 2px 4px rgba(255, 105, 180, 0.2);
+        }
+
+        .btn-love {
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+            font-size: 1.1rem;
+        }
+
+        .btn-love:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 20, 147, 0.6);
+        }
+
+        .btn-love:active {
+            transform: translateY(1px);
+        }
+
+        /* Animations for text */
+        .fade-in-up {
+            animation: fadeInUp 1.2s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Background -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay -->
+    <div id="ui-layer">
+        
+        <!-- Step 1: Intro -->
+        <div id="card-intro" class="glass-card">
+            <div class="text-6xl mb-4">💌</div>
+            <h2 class="text-4xl md:text-5xl font-bold mb-6 leading-tight">Hey Beautiful...</h2>
+            <p class="text-pink-800 text-lg mb-8 font-medium">Are you ready for your surprise?</p>
+            <button id="btn-reveal" class="btn-love">
+                Yes, Click Me! ❤️
+            </button>
+        </div>
+
+        <!-- Step 2: Anniversary Message -->
+        <div id="card-message" class="glass-card hidden">
+            <div class="text-6xl mb-4 animate-bounce">💖</div>
+            <h1 class="text-5xl md:text-6xl font-bold mb-6 fade-in-up">Happy 2nd Anniversary Tanny!</h1>
+            <p class="text-pink-900 text-xl md:text-2xl font-semibold mb-6 fade-in-up" style="animation-delay: 0.3s; opacity: 0;">
+                My Love, My World, My Wife.
+            </p>
+            <p class="text-pink-700 text-sm md:text-base italic fade-in-up" style="animation-delay: 0.6s; opacity: 0;">
+                You are everything to me. I am only yours and 2 years felt like just 2 days and i can't express my feelings how i feel when i with you. The time passes like it's flying. you are the best my tanny my tannu, and i pray to baba ji that we will live together and i'll live with you till my last breath my buggdi.
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 3D Scene Setup ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        // Pink fog for depth
+        scene.fog = new THREE.FogExp2(0xffe4e1, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 30;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        // --- Lights ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(ambientLight);
+
+        const pointLight = new THREE.PointLight(0xff69b4, 1, 100);
+        pointLight.position.set(10, 10, 10);
+        scene.add(pointLight);
+
+        const pointLight2 = new THREE.PointLight(0xff1493, 1, 100);
+        pointLight2.position.set(-10, -10, 10);
+        scene.add(pointLight2);
+
+        // --- Helper: Create Heart Shape ---
+        function createHeartShape() {
+            const x = 0, y = 0;
+            const heartShape = new THREE.Shape();
+            heartShape.moveTo(x + 5, y + 5);
+            heartShape.bezierCurveTo(x + 5, y + 5, x + 4, y, x, y);
+            heartShape.bezierCurveTo(x - 6, y, x - 6, y + 7, x - 6, y + 7);
+            heartShape.bezierCurveTo(x - 6, y + 11, x - 3, y + 15.4, x + 5, y + 19);
+            heartShape.bezierCurveTo(x + 12, y + 15.4, x + 16, y + 11, x + 16, y + 7);
+            heartShape.bezierCurveTo(x + 16, y + 7, x + 16, y, x + 10, y);
+            heartShape.bezierCurveTo(x + 7, y, x + 5, y + 5, x + 5, y + 5);
+            return heartShape;
+        }
+
+        // --- Helper: Create Emoji Texture ---
+        function createEmojiTexture(emoji) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const context = canvas.getContext('2d');
+            context.font = '100px serif';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.fillText(emoji, 64, 64);
+            const texture = new THREE.CanvasTexture(canvas);
+            return texture;
+        }
+
+        // --- Objects Array ---
+        const objects = [];
+        const heartGeometry = new THREE.ExtrudeGeometry(createHeartShape(), {
+            depth: 2,
+            bevelEnabled: true,
+            bevelSegments: 2,
+            steps: 2,
+            bevelSize: 1,
+            bevelThickness: 1
+        });
+
+        // Center the geometry
+        heartGeometry.center();
+
+        const heartMaterialPink = new THREE.MeshPhongMaterial({ 
+            color: 0xff69b4, 
+            shininess: 100,
+            specular: 0xffffff
+        });
+        
+        const heartMaterialDeep = new THREE.MeshPhongMaterial({ 
+            color: 0xff1493, 
+            shininess: 100,
+            specular: 0xffffff
+        });
+
+        // --- Generate Floating Hearts ---
+        function addHeart() {
+            const material = Math.random() > 0.5 ? heartMaterialPink : heartMaterialDeep;
+            const mesh = new THREE.Mesh(heartGeometry, material);
+            
+            // Random Position
+            mesh.position.x = (Math.random() - 0.5) * 80;
+            mesh.position.y = (Math.random() - 0.5) * 80;
+            mesh.position.z = (Math.random() - 0.5) * 40 - 10; // mostly behind
+
+            // Random Scale
+            const scale = Math.random() * 0.5 + 0.2;
+            mesh.scale.set(scale, scale, scale);
+
+            // Random Rotation
+            mesh.rotation.x = Math.random() * Math.PI;
+            mesh.rotation.y = Math.random() * Math.PI;
+            
+            // Store animation data
+            mesh.userData = {
+                rotSpeedX: (Math.random() - 0.5) * 0.02,
+                rotSpeedY: (Math.random() - 0.5) * 0.02,
+                floatSpeed: Math.random() * 0.05 + 0.02
+            };
+
+            // Flip upside down initially so point is down
+            mesh.rotation.z = Math.PI;
+
+            scene.add(mesh);
+            objects.push(mesh);
+        }
+
+        // --- Generate Floating Emojis ---
+        const emojis = ['😍', '😘', '💕', '💍', '💑'];
+        function addEmoji() {
+            const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+            const map = createEmojiTexture(emoji);
+            const material = new THREE.SpriteMaterial({ map: map });
+            const sprite = new THREE.Sprite(material);
+
+            sprite.position.x = (Math.random() - 0.5) * 60;
+            sprite.position.y = (Math.random() - 0.5) * 60;
+            sprite.position.z = (Math.random() - 0.5) * 30;
+
+            const scale = Math.random() * 3 + 2;
+            sprite.scale.set(scale, scale, 1);
+
+            sprite.userData = {
+                floatSpeed: Math.random() * 0.03 + 0.01,
+                wobbleSpeed: Math.random() * 0.05,
+                wobbleOffset: Math.random() * Math.PI * 2
+            };
+
+            scene.add(sprite);
+            objects.push(sprite);
+        }
+
+        // Create initial batch
+        for(let i=0; i<30; i++) addHeart();
+        for(let i=0; i<15; i++) addEmoji();
+
+        // --- Mouse Interaction ---
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX) * 0.05;
+            mouseY = (event.clientY - windowHalfY) * 0.05;
+        });
+
+        // --- Animation Loop ---
+        let explosionMode = false;
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            targetX = mouseX * 0.5;
+            targetY = mouseY * 0.5;
+
+            // Smooth camera movement
+            camera.position.x += (targetX - camera.position.x) * 0.05;
+            camera.position.y += (-targetY - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            // Animate Objects
+            objects.forEach((obj) => {
+                // Floating Up
+                obj.position.y += obj.userData.floatSpeed * (explosionMode ? 5 : 1);
+                
+                // Rotation (if it's a Mesh/Heart)
+                if(obj.isMesh) {
+                    obj.rotation.x += obj.userData.rotSpeedX;
+                    obj.rotation.y += obj.userData.rotSpeedY;
+                }
+
+                // Reset if too high
+                if (obj.position.y > 40) {
+                    obj.position.y = -40;
+                    obj.position.x = (Math.random() - 0.5) * 80;
+                }
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // --- Handle Resize ---
+        window.addEventListener('resize', () => {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            renderer.setSize(width, height);
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+        });
+
+        // --- UI Interactions ---
+        const btnReveal = document.getElementById('btn-reveal');
+        const cardIntro = document.getElementById('card-intro');
+        const cardMessage = document.getElementById('card-message');
+
+        btnReveal.addEventListener('click', () => {
+            // 1. Hide Intro
+            cardIntro.classList.add('hidden');
+            
+            // 2. Trigger Explosion Effect in 3D
+            explosionMode = true;
+            
+            // Add a bunch more hearts instantly for effect
+            for(let i=0; i<20; i++) addHeart();
+
+            // 3. Show Message after brief delay
+            setTimeout(() => {
+                cardIntro.style.display = 'none'; // remove from layout
+                cardMessage.style.display = 'block'; // set to block first
+                
+                // Trigger reflow
+                void cardMessage.offsetWidth; 
+                
+                cardMessage.classList.remove('hidden'); // fade in
+                
+                // Slow down explosion after transition
+                setTimeout(() => {
+                    explosionMode = false;
+                }, 2000);
+            }, 600);
+        });
+
+    </script>
+</body>
+</html>
